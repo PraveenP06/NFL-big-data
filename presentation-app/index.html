@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive NFL tracking study of linebacker gap timing and defensive back distance close for the 2027 Big Data Bowl.">
+  <title>Defensive Tracking Lab | 2027 Big Data Bowl</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="film.css">
+  <script defer src="data.js"></script>
+  <script defer src="rookie-snaps.js"></script>
+  <script defer src="gap.js"></script>
+  <script defer src="distance.js"></script>
+  <script defer src="film-geometry.js"></script>
+  <script defer src="film-tracker.js"></script>
+  <script defer src="film-camera.js"></script>
+  <script defer src="film-motion.js"></script>
+  <script defer src="film-report.js"></script>
+  <script defer src="film.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to analysis</a>
+  <header class="masthead">
+    <div class="mast-inner">
+      <a class="brand" href="#gap" aria-label="Defensive Tracking Lab home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><rect x="5" y="8" width="22" height="16" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M11 8v16m10-16v16M16 8v16M5 16h22" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2 2"/><circle cx="16" cy="16" r="3.1" fill="currentColor"/></svg>
+        </span>
+        <span><strong>Defensive Tracking Lab</strong><small>2027 NFL Big Data Bowl</small></span>
+      </a>
+      <nav class="navigation" aria-label="Analysis views">
+        <a href="#gap" data-view="gap" aria-current="page">Gap Race</a>
+        <a href="#film" data-view="film">Film Lab</a>
+        <a href="#distance" data-view="distance">Distance Close</a>
+        <a href="#prompt" data-view="prompt">The Prompt</a>
+      </nav>
+      <button class="button present-button" id="present" type="button" aria-pressed="false">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7 3H3v4m10-4h4v4m0 6v4h-4m-6 0H3v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Present</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page" tabindex="-1">
+    <section class="view" id="gap-view" aria-labelledby="gap-title">
+      <div class="intro">
+        <div class="intro-copy">
+          <p class="eyebrow"><span></span> RUN DEFENSE <span class="eyebrow-divider"></span> 2017 TRACKING PILOT</p>
+          <div class="gap-title-row"><h1 id="gap-title">Gap Race</h1><a class="button" href="#film">Analyze your film <span aria-hidden="true">↗</span></a></div>
+          <p class="lede">Can the linebacker get into the gap and hold it before the runner reaches the line of scrimmage?</p>
+        </div>
+        <aside class="intro-note">
+          <span class="note-icon" aria-hidden="true">↳</span>
+          <div><span class="note-label">BIG DATA BOWL CONNECTION</span><p>A game outcome to test against pre-draft movement with a larger linebacker cohort and charted assignments.</p><a href="#prompt">See the research question <span aria-hidden="true">↗</span></a></div>
+        </aside>
+      </div>
+      <div id="gap-content"><p class="panel loading">Loading tracked run plays…</p></div>
+    </section>
+
+    <section class="view" id="film-view" aria-labelledby="film-title" hidden>
+      <div class="intro film-intro">
+        <div class="intro-copy">
+          <p class="eyebrow"><span></span> RUN DEFENSE <span class="eyebrow-divider"></span> END-ZONE &amp; BROADCAST FILM</p>
+          <h1 id="film-title">Film Lab</h1>
+          <p class="lede">Click a linebacker once to follow their movement. Add the offensive line at the snap to follow the nearest interior gap too.</p>
+        </div>
+        <aside class="intro-note">
+          <span class="note-icon" aria-hidden="true">↳</span>
+          <div><span class="note-label">OPTIONAL GAP TRACKING</span><p>When you tag all five blockers at the snap, each linebacker keeps the closest interior gap. Its borders follow the blockers as they move.</p><a href="#gap">Back to Gap Race <span aria-hidden="true">↗</span></a></div>
+        </aside>
+      </div>
+      <div id="film-content"></div>
+    </section>
+
+    <section class="view" id="distance-view" aria-labelledby="distance-title" hidden>
+      <div class="intro distance-intro">
+        <div class="intro-copy">
+          <p class="eyebrow"><span></span> PASS DEFENSE <span class="eyebrow-divider"></span> 2023–25 ROOKIE COHORT</p>
+          <h1 id="distance-title">Distance Close</h1>
+          <p class="lede">Compare how far defenders traveled in the first half-second after release with how far they needed to go, by man and zone assignment.</p>
+        </div>
+        <aside class="intro-note">
+          <span class="note-icon" aria-hidden="true">↳</span>
+          <div><span class="note-label">BIG DATA BOWL CONNECTION</span><p>Rookie corners and safeties give us a game-side outcome to test against their pre-draft Combine sensor data.</p><a href="#prompt">See the research question <span aria-hidden="true">↗</span></a></div>
+        </aside>
+      </div>
+      <div id="distance-content"><p class="panel loading">Loading coverage observations…</p></div>
+    </section>
+
+    <section class="view prompt-view" id="prompt-view" aria-labelledby="prompt-title" hidden>
+      <header class="prompt-heading">
+        <p class="eyebrow"><span></span> 2027 NFL BIG DATA BOWL</p>
+        <h1 id="prompt-title">From Combine movement<br>to NFL defense</h1>
+        <p>Which movements measured by Combine sensors carry over to regular-season play? These two game situations give the defender a measurable destination and a deadline.</p>
+        <div class="prompt-sources"><a class="button" href="https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/overview/submission-requirements" target="_blank" rel="noopener">Official Kaggle brief ↗</a> <a class="button" href="https://media.nfl.com/news-and-releases/consumer-products/national-football-league-announces-ninth-annual-big-data-bowl-po" target="_blank" rel="noopener">NFL announcement ↗</a></div>
+      </header>
+      <div class="prompt-grid">
+        <article class="panel prompt-card">
+          <p class="eyebrow"><span></span> COMPETITION COHORT</p>
+          <h2>Distance Close</h2>
+          <p>Test whether speed during a tracked Combine change-of-direction drill helps predict how much ground a rookie corner or safety gains in game coverage.</p>
+          <p class="evidence-note" id="combine-evidence">The linked sample covers rookie defensive backs with both a scored game rep and Combine records.</p>
+          <a href="#distance">Explore Distance Close <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="panel prompt-card">
+          <p class="eyebrow"><span></span> 2017 RUN DEFENSE PILOT</p>
+          <h2>Gap Race</h2>
+          <p>Ask whether a linebacker holds a candidate interior gap when the runner reaches the snap line. The 2017 public sample makes the geometry visible and uses snap alignment to infer the gap.</p>
+          <p class="evidence-note" id="gap-evidence">The 2017 pilot sits outside the 2023–25 competition cohort. A modern test requires independently charted assignments and full tracking for the runner and bordering blockers.</p>
+          <a href="#gap">Replay Gap Race <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+      <section class="panel study-panel" id="combine-study" aria-label="Combine prediction test" hidden></section>
+      <div class="prompt-grid">
+        <article class="panel prompt-card">
+          <h2>What validation needs</h2>
+          <ol>
+            <li><strong>Repeatability.</strong> Compare defender scores across games and show how many players clear a minimum sample per half.</li>
+            <li><strong>More game context.</strong> Extend the Combine comparison with starting distance, pre-release momentum and coverage context. Test on a larger unseen class.</li>
+            <li><strong>Independent gap responsibilities.</strong> Chart assignments and run concepts before comparing player fit rates. Keep closed lanes, missing tracking and stops short in the coverage counts.</li>
+          </ol>
+          <a href="https://www.nfl.com/news/next-gen-stats-new-advanced-metrics-you-need-to-know-for-the-2026-nfl-season" target="_blank" rel="noopener">Next Gen Stats on gap responsibilities ↗</a>
+        </article>
+        <article class="panel prompt-card">
+          <h2>Three-minute walkthrough</h2>
+          <ol class="prompt-timeline">
+            <li><strong>0:00–0:25</strong><span>Open with the competition question and the two game situations.</span></li>
+            <li><strong>0:25–1:15</strong><span>Show a Gap Race fit and an observable miss. Freeze at the runner’s crossing and point out the moving window.</span></li>
+            <li><strong>1:15–2:15</strong><span>Play a Distance Close rep, then jump to release and +0.5 seconds. Show the range of scores in the rookie cohort.</span></li>
+            <li><strong>2:15–3:00</strong><span>Return to the Combine connection. Explain what the rookie data can test and what evidence Gap Race still needs.</span></li>
+          </ol>
+        </article>
+      </div>
+    </section>
+    <noscript><p class="panel loading">Enable JavaScript to use the tracking replay and data filters.</p></noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div><strong>Defensive Tracking Lab</strong><span>Interactive research prototype</span></div>
+    <div><a href="https://github.com/nfl-football-ops/Big-Data-Bowl/tree/master/Data" target="_blank" rel="noopener">2017 tracking sample ↗</a><a href="https://www.kaggle.com/competitions/nfl-big-data-bowl-2027" target="_blank" rel="noopener">2027 competition ↗</a></div>
+  </footer>
+</body>
+</html>

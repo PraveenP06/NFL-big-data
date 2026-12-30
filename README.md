@@ -84,6 +84,10 @@ See the full ranked list in [`findings.md`](findings.md#correlation-shortlist-fi
 
 > Raw data and result tables are kept local and are not on GitHub.
 
+## Defensive Tracking Lab
+
+The [Defensive Tracking Lab](presentation-app/README.md) includes rookie cornerback and safety evaluations, a linebacker gap-race pilot, and a Film Lab for tagging and tracking linebackers in your own clips.
+
 ---
 
 ## ✅ Done and 🔜 next

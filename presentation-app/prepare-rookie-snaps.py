@@ -1,0 +1,126 @@
+"""Build rookie snap share and year-two defensive snaps from nflverse's PFR data."""
+
+import csv
+import gzip
+import json
+import math
+from collections import defaultdict
+from pathlib import Path
+
+
+APP = Path(__file__).resolve().parent
+RAW = APP.parent / "data" / "raw"
+REPS = APP.parent / "reports" / "db_read_close" / "reps.csv"
+LAST_COMPLETE_SEASON = 2025
+
+# Alex Austin was waived by Houston before Week 6 and signed by New England
+# before Week 9. This excludes his time on the Houston practice squad.
+# https://www.houstontexans.com/team/transactions/2023
+# https://www.patriots.com/news/patriots-sign-rookie-db-alex-austin
+ROSTER_STINTS = {("56117", 2023): {"HOU": range(1, 6), "NE": range(9, 19)}}
+
+
+def shares(rows, side):
+    return [
+        (int(row[f"{side}_snaps"]), float(row[f"{side}_pct"]))
+        for row in rows
+        if int(row[f"{side}_snaps"]) > 0
+    ]
+
+
+def defensive_total(defense, opposing_offense):
+    # PFR reports each player share rounded to a whole percent. Find the team
+    # denominator consistent with the most defensive rows and use the opposing
+    # offense to break ties when individual shares disagree.
+    first = max(snaps for snaps, _ in defense)
+    last = max(math.ceil(snaps / (share - .005)) for snaps, share in defense if share > .005)
+
+    def agreement(rows, total):
+        return sum(abs(snaps / total - share) <= .00500000001 for snaps, share in rows)
+
+    candidates = [(agreement(defense, total), agreement(opposing_offense, total), total)
+                  for total in range(first, last + 1)]
+    best = max(candidates)
+    if sum(candidate[:2] == best[:2] for candidate in candidates) != 1:
+        raise ValueError("Ambiguous defensive snap denominator")
+    return best[2]
+
+
+def regular_season(year):
+    with gzip.open(RAW / f"nflverse_snap_counts_{year}.csv.gz", "rt", encoding="utf-8-sig") as source:
+        rows = [row for row in csv.DictReader(source) if row["game_type"] == "REG"]
+    if len({(row["game_id"], row["team"]) for row in rows}) != 544:
+        raise ValueError(f"Expected a complete regular season of snap counts for {year}")
+    return rows
+
+
+def season_snaps(year, players, season_rows):
+    by_game = defaultdict(list)
+    by_player = defaultdict(list)
+    for row in season_rows:
+        by_game[row["game_id"], row["team"]].append(row)
+        by_player[row["pfr_player_id"]].append(row)
+
+    by_team_week = defaultdict(dict)
+    for (game, team), rows in by_game.items():
+        opponent = rows[0]["opponent"]
+        week = int(rows[0]["week"])
+        by_team_week[team][week] = defensive_total(
+            shares(rows, "defense"), shares(by_game[game, opponent], "offense")
+        )
+
+    data = {}
+    for nfl_id, pfr_id in players.items():
+        rows = by_player[pfr_id]
+        teams = sorted({row["team"] for row in rows})
+        stints = ROSTER_STINTS.get((nfl_id, year))
+        if stints is None and len(teams) == 1:
+            stints = {teams[0]: range(1, 19)}
+        if not stints or set(teams) != set(stints):
+            raise ValueError(f"Missing or ambiguous roster stint for {nfl_id} in {year}")
+        if any(int(row["week"]) not in stints[row["team"]] for row in rows):
+            raise ValueError(f"Snaps outside verified roster stint for {nfl_id} in {year}")
+        available = sum(
+            total
+            for team, weeks in stints.items()
+            for week, total in by_team_week[team].items()
+            if week in weeks
+        )
+        defensive = sum(int(row["defense_snaps"]) for row in rows)
+        if not 0 <= defensive <= available or not available:
+            raise ValueError(f"Invalid snap totals for {nfl_id} in {year}")
+        data[nfl_id] = {"defensive": defensive, "available": available, "teams": teams}
+    return data
+
+
+def main():
+    with (RAW / "nflverse_players.csv").open(encoding="utf-8-sig") as source:
+        pfr_ids = {row["nfl_id"]: row["pfr_id"] for row in csv.DictReader(source)}
+    by_season = defaultdict(dict)
+    with REPS.open(encoding="utf-8-sig") as source:
+        for row in csv.DictReader(source):
+            if row["travel_05_yd"]:
+                nfl_id = row["nfl_id"]
+                by_season[int(row["season"])][nfl_id] = pfr_ids[nfl_id]
+    data = {}
+    follow_up_seasons = {year + 1 for year in by_season if year < LAST_COMPLETE_SEASON}
+    for year in sorted(set(by_season) | follow_up_seasons):
+        rows = regular_season(year)
+        if year in by_season:
+            data.update(season_snaps(year, by_season[year], rows))
+        if year in follow_up_seasons:
+            defensive_snaps = defaultdict(int)
+            for row in rows:
+                defensive_snaps[row["pfr_player_id"]] += int(row["defense_snaps"])
+            for nfl_id, pfr_id in by_season[year - 1].items():
+                data[nfl_id]["yearTwoDefensive"] = defensive_snaps[pfr_id]
+    (APP / "rookie-snaps.js").write_text(
+        "// Generated by prepare-rookie-snaps.py from Pro Football Reference via nflverse.\n"
+        f"window.ROOKIE_SNAPS = {json.dumps(data, indent=2, sort_keys=True)};\n",
+        encoding="utf-8",
+    )
+    print(f"Wrote rookie snap totals for {len(data)} defenders.")
+
+
+if __name__ == "__main__":
+    main()
