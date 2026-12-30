@@ -1,0 +1,78 @@
+.gap-title-row { display: flex; align-items: center; gap: clamp(10px, 2vw, 23px); flex-wrap: wrap; }
+.gap-title-row .button { color: var(--accent); }
+.film-bench { grid-template-columns: minmax(0, 2.1fr) minmax(295px, 1fr); }
+.film-video-panel .panel-heading { align-items: center; }
+.film-video-panel .panel-heading > div { min-width: 0; }
+#film-file-name { overflow-wrap: anywhere; }
+.film-file-button { flex: none; cursor: pointer; }
+.film-clip-actions { flex-shrink: 0; justify-content: end; }
+.film-file-button:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+.film-file-button:has(input:disabled) { cursor: default; opacity: .55; }
+.film-drop, #film-media { margin: 0 14px 13px; border-radius: 10px; background: #132b23; color: #e0f1e9; }
+.film-drop { min-height: clamp(210px, 35vw, 403px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 22px; text-align: center; border: 1px dashed #5a8677; }
+.film-drop-icon { width: 58px; height: 58px; margin-bottom: 3px; color: #9de9bf; }
+.film-drop strong { font-size: 18px; }
+.film-drop p { max-width: 365px; color: #b1cec0; font-size: 13px; line-height: 1.45; }
+.film-dragging .film-drop, .film-dragging #film-media { outline: 3px solid #2da782; outline-offset: 2px; }
+#film-media { display: grid; justify-items: center; padding: 0; }
+.film-stage { position: relative; width: min(100%, calc(610px * var(--film-aspect, 1.78))); isolation: isolate; }
+.film-stage:focus-visible { outline-offset: -3px; }
+.film-stage video, .film-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.film-stage video { object-fit: fill; border-radius: 10px; background: #132b23; }
+.film-stage svg { overflow: hidden; pointer-events: none; }
+.film-annotating { cursor: crosshair; }
+.film-transport, .film-events { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 0 14px 11px; }
+.film-transport input[type="range"] { flex: 1 1 130px; min-width: min(100%, 95px); margin: 0 4px; }
+.film-transport output { min-width: 55px; color: var(--muted); font-size: 11px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.film-transport .button, .film-events .button, .film-actions .button { min-height: 35px; padding: 6px 9px; }
+.film-check { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.film-check input { accent-color: var(--accent); }
+.film-events .film-check { margin-left: auto; }
+.film-message { margin: 0 14px 13px; padding: 9px 12px; border: 1px solid #d5e7dd; border-radius: 8px; background: #eef7f2; color: #234b3d; font-size: 12px; line-height: 1.4; }
+.film-message[data-type="error"], .film-message[data-type="review"] { border-color: #ecd3a6; background: #fcf3df; color: #70460b; }
+.film-controls-body { padding: 0 18px 16px; }
+.film-step { display: grid; gap: 6px; padding-block: 12px; border-top: 1px solid var(--line); }
+.film-step:last-child { padding-bottom: 0; }
+.film-step h3 { font-size: 14px; letter-spacing: -.018em; }
+.film-step p { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.film-modes { border: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; max-width: 280px; padding: 0; margin: 0; }
+.film-modes label { position: relative; display: grid; min-width: 0; cursor: pointer; }
+.film-modes input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.film-modes span { display: grid; place-items: center; min-height: 36px; padding: 6px 8px; border: 1px solid #ccdbd5; border-radius: 7px; color: #315347; font-size: 12px; font-weight: 750; }
+.film-modes input:checked + span { border-color: #16866a; background: #e7f5ee; color: #155b49; }
+.film-modes input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.film-modes input:disabled + span { opacity: .55; cursor: default; }
+.film-actions, .film-actors { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.film-step .film-window { font-variant-numeric: tabular-nums; }
+.film-tag { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; border: 1px solid #d2e1db; border-radius: 7px; padding: 3px 7px 3px 4px; background: #f9fbfa; color: var(--ink); font-size: 11.5px; font-weight: 750; text-align: left; }
+.film-tag:disabled { opacity: .56; cursor: default; }
+.film-tag small { margin-left: 1px; color: #2e6254; font-weight: 800; white-space: nowrap; }
+.film-tag-mark { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; color: #416658; background: #edf4ef; }
+.film-tagged .film-tag-mark { background: var(--tag-color); color: #10342a; }
+.film-tag-review .film-tag-mark { background: #fce2aa; color: #7a4a0b; }
+.film-tag[aria-pressed="true"] { border-color: #16866a; background: #e7f5ee; }
+.film-tag:hover:not(:disabled) { border-color: #16866a; }
+.film-label { display: grid; grid-template-columns: auto minmax(80px, 120px); gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+.film-label input { min-width: 0; min-height: 32px; padding: 5px 8px; border: 1px solid #c9dcd3; border-radius: 7px; color: var(--ink); }
+.film-step .film-instruction { padding: 7px 8px; background: #eff7f2; border-radius: 7px; color: #265344; }
+.film-primary { background: #16684f; border-color: #16684f; color: #fff; }
+.film-primary:hover:not(:disabled) { background: #14553e; border-color: #14553e; }
+.film-primary:disabled { background: #e8f2ed; color: #456457; border-color: #cbdad4; opacity: 1; }
+#film-progress { width: 100%; accent-color: var(--accent); }
+.film-results { margin-top: 15px; }
+
+@media (min-width: 850px) and (max-height: 820px) {
+  .is-presenting .film-stage { width: min(100%, calc(350px * var(--film-aspect, 1.78))); }
+}
+@media (max-width: 810px) {
+  .film-bench { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 450px) {
+  .navigation { gap: 3px; justify-content: space-between; }
+  .navigation a { font-size: 11.5px; padding-inline: 2px; }
+  .gap-title-row { gap: 7px; }
+  .gap-title-row .button { min-height: 32px; font-size: 11px; }
+  .film-transport output { flex: 1 1 90px; text-align: end; }
+  .film-events .film-check { margin-left: 0; }
+  .film-clip-actions { flex-shrink: 1; }
+}
